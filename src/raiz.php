@@ -1,4 +1,41 @@
 <?php
-function hallar_raiz(funcion_a_encontrar, inicio, fin) {
-  // Cuerpo de la función
+
+function hallar_raiz(string $funcion_a_encontrar, float $inicio, float $fin): float {
+    $a = $inicio;
+    $b = $fin;
+    $tolerancia = 0.001;
+    $maxIter = 100;
+    $iter = 0;
+    $c = 0;
+
+    $fa = evaluar_funcion($funcion_a_encontrar, $a);
+    $fb = evaluar_funcion($funcion_a_encontrar, $b);
+
+    if (($fa * $fb) >= 0) {
+        throw new Exception("No se cumple el Teorema de Bolzano");
+    } else {
+        while ($iter < $maxIter) {
+            $c = ($a + $b) / 2;
+            $fc = evaluar_funcion($funcion_a_encontrar, $c);
+            $iter = $iter + 1;
+
+            if (abs($fc) < $tolerancia || (abs($b - $a) / 2) < $tolerancia) {
+                return $c;
+            }
+
+            if (($fa * $fc) < 0) {
+                $b = $c;
+                $fb = $fc;
+            } else {
+                $a = $c;
+                $fa = $fc;
+            }
+        }
+        return $c;
+    }
+}
+
+function evaluar_funcion($funcion_string, $x) {
+    $expresion = str_replace('x', '(' . $x . ')', $funcion_string);
+    return eval("return $expresion;");
 }
